@@ -1,0 +1,354 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>AI-Powered Student Assistant</title>
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+    <div class="app-shell">
+        <aside class="sidebar">
+            <div class="brand">
+                <span class="brand-mark">SA</span>
+                <div>
+                    <h1>Study Assistant</h1>
+                    <p>Plan, calculate, revise</p>
+                </div>
+            </div>
+
+            <nav class="nav-tabs" aria-label="Main sections">
+                <button class="nav-tab active" data-section="chat"><span>C</span>Chat</button>
+                <button class="nav-tab" data-section="solver"><span>S</span>Solver</button>
+                <button class="nav-tab" data-section="notes"><span>N</span>Notes</button>
+                <button class="nav-tab" data-section="tasks"><span>T</span>To-Do</button>
+                <button class="nav-tab" data-section="attendance"><span>A</span>Attendance</button>
+                <button class="nav-tab" data-section="gpa"><span>G</span>GPA</button>
+            </nav>
+
+            <label class="theme-toggle">
+                <input type="checkbox" id="darkModeToggle">
+                <span class="switch" aria-hidden="true"></span>
+                <span>Dark mode</span>
+            </label>
+        </aside>
+
+        <main class="workspace">
+            <section class="hero">
+                <div>
+                    <p class="eyebrow">AI-powered student dashboard</p>
+                    <h2 id="sectionTitle">Chat Interface</h2>
+                </div>
+                <div class="today-card">
+                    <span id="todayLabel"></span>
+                    <strong id="taskSummary">0 tasks due</strong>
+                </div>
+            </section>
+
+            <section class="stats-grid" aria-label="Study overview">
+                <div class="stat-card">
+                    <span>Open Tasks</span>
+                    <strong id="openTaskCount">0</strong>
+                </div>
+                <div class="stat-card">
+                    <span>Saved Notes</span>
+                    <strong id="noteCount">0</strong>
+                </div>
+                <div class="stat-card">
+                    <span>Courses</span>
+                    <strong id="courseCount">1</strong>
+                </div>
+            </section>
+
+            <section class="section-panel active" id="chat">
+                <div class="tool-grid chat-layout">
+                    <div class="panel chat-panel">
+                        <div class="panel-header">
+                            <div>
+                                <h3>Assistant Chat</h3>
+                                <p>Ask for summaries, study plans, deadlines, or calculator help.</p>
+                            </div>
+                            <button class="ghost-btn" id="clearChatBtn">Clear</button>
+                        </div>
+                        <div class="chat-window" id="chatMessages" aria-live="polite"></div>
+                        <form class="chat-form" id="chatForm">
+                            <input type="text" id="chatInput" placeholder="Ask: Make a 7-day revision plan for exams..." autocomplete="off">
+                            <button type="submit">Send</button>
+                        </form>
+                        <div class="image-upload-panel">
+                            <label for="imageUpload">Upload image:</label>
+                            <input type="file" id="imageUpload" accept="image/*">
+                            <div id="imagePreview"></div>
+                        </div>
+                        <div class="video-upload-panel">
+                            <label for="videoUpload">Upload video:</label>
+                            <input type="file" id="videoUpload" accept="video/*">
+                            <div id="videoPreview"></div>
+                        </div>
+                    </div>
+
+                    <div class="panel api-panel">
+                        <h3>API Settings</h3>
+                        <p>Optional OpenAI-compatible API connection. Without it, the app uses local smart replies.</p>
+                        <label>
+                            Endpoint
+                            <input type="url" id="apiEndpoint" placeholder="https://api.openai.com/v1/chat/completions">
+                        </label>
+                        <label>
+                            API Key
+                            <input type="password" id="apiKey" placeholder="Stored only in this browser">
+                        </label>
+                        <label>
+                            Model
+                            <input type="text" id="apiModel" placeholder="gpt-4o-mini">
+                        </label>
+                        <button class="secondary-btn" id="saveApiBtn" type="button">Save API</button>
+                    </div>
+                </div>
+            </section>
+
+            <section class="section-panel" id="solver">
+                <div class="tool-grid solver-layout">
+                    <div class="panel">
+                        <div class="panel-header">
+                            <div>
+                                <h3>Complex Problem Solver</h3>
+                                <p>Break long questions into facts, formulas, steps, and final answers.</p>
+                            </div>
+                            <button class="ghost-btn" id="sendProblemToChatBtn" type="button">Send to Chat</button>
+                        </div>
+                        <label>
+                            Problem Statement
+                            <textarea id="problemInput" rows="8" placeholder="Paste a math, physics, coding, or reasoning problem..."></textarea>
+                        </label>
+                        <div class="form-row">
+                            <label>
+                                Subject
+                                <select id="problemSubject">
+                                    <option>Math</option>
+                                    <option>Physics</option>
+                                    <option>Chemistry</option>
+                                    <option>Computer Science</option>
+                                    <option>Reasoning</option>
+                                </select>
+                            </label>
+                            <label>
+                                Help Type
+                                <select id="problemMode">
+                                    <option>Step-by-step</option>
+                                    <option>Formula first</option>
+                                    <option>Hint only</option>
+                                    <option>Exam answer</option>
+                                </select>
+                            </label>
+                        </div>
+                        <button id="solveProblemBtn" type="button">Analyze Problem</button>
+                    </div>
+
+                    <div class="panel result-panel">
+                        <h3>Solution Plan</h3>
+                        <div class="solver-output" id="problemOutput">
+                            <p>Paste a complex question to generate a structured solving plan.</p>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="tool-grid quick-solvers">
+                    <form class="panel" id="expressionForm">
+                        <h3>Expression Calculator</h3>
+                        <label>
+                            Expression
+                            <input type="text" id="expressionInput" placeholder="Example: (12 + 8) * 3 / 5">
+                        </label>
+                        <button type="submit">Calculate</button>
+                        <p class="inline-result" id="expressionResult">Result will appear here.</p>
+                    </form>
+
+                    <form class="panel" id="quadraticForm">
+                        <h3>Quadratic Solver</h3>
+                        <div class="formula-chip">ax^2 + bx + c = 0</div>
+                        <div class="triple-row">
+                            <label>a<input type="number" id="quadA" step="any" value="1"></label>
+                            <label>b<input type="number" id="quadB" step="any" value="0"></label>
+                            <label>c<input type="number" id="quadC" step="any" value="0"></label>
+                        </div>
+                        <button type="submit">Solve</button>
+                        <p class="inline-result" id="quadraticResult">Roots will appear here.</p>
+                    </form>
+
+                    <form class="panel" id="linearSystemForm">
+                        <h3>2-Variable Equations</h3>
+                        <div class="formula-chip">a1x + b1y = c1, a2x + b2y = c2</div>
+                        <div class="triple-row">
+                            <label>a1<input type="number" id="sysA1" step="any" value="2"></label>
+                            <label>b1<input type="number" id="sysB1" step="any" value="3"></label>
+                            <label>c1<input type="number" id="sysC1" step="any" value="12"></label>
+                        </div>
+                        <div class="triple-row">
+                            <label>a2<input type="number" id="sysA2" step="any" value="1"></label>
+                            <label>b2<input type="number" id="sysB2" step="any" value="-1"></label>
+                            <label>c2<input type="number" id="sysC2" step="any" value="1"></label>
+                        </div>
+                        <button type="submit">Solve System</button>
+                        <p class="inline-result" id="linearSystemResult">x and y will appear here.</p>
+                    </form>
+                </div>
+            </section>
+
+            <section class="section-panel" id="notes">
+                <div class="tool-grid two-column">
+                    <form class="panel note-editor" id="noteForm">
+                        <h3>Notes Management</h3>
+                        <label>
+                            Title
+                            <input type="text" id="noteTitle" placeholder="Physics formulas">
+                        </label>
+                        <label>
+                            Note
+                            <textarea id="noteBody" rows="9" placeholder="Write key points, summaries, links, or reminders..."></textarea>
+                        </label>
+                        <div class="form-row">
+                            <button type="submit">Save Note</button>
+                            <button class="ghost-btn" id="resetNoteBtn" type="button">New</button>
+                        </div>
+                    </form>
+
+                    <div class="panel">
+                        <div class="panel-header">
+                            <h3>Saved Notes</h3>
+                            <input class="compact-input" type="search" id="noteSearch" placeholder="Search notes">
+                        </div>
+                        <div class="item-list" id="notesList"></div>
+                    </div>
+                </div>
+            </section>
+
+            <section class="section-panel" id="tasks">
+                <div class="tool-grid two-column">
+                    <form class="panel" id="taskForm">
+                        <h3>To-Do List</h3>
+                        <label>
+                            Task
+                            <input type="text" id="taskText" placeholder="Complete DBMS assignment">
+                        </label>
+                        <div class="form-row">
+                            <label>
+                                Due Date
+                                <input type="date" id="taskDue">
+                            </label>
+                            <label>
+                                Priority
+                                <select id="taskPriority">
+                                    <option>High</option>
+                                    <option selected>Medium</option>
+                                    <option>Low</option>
+                                </select>
+                            </label>
+                        </div>
+                        <button type="submit">Add Task</button>
+                    </form>
+
+                    <div class="panel">
+                        <div class="panel-header">
+                            <h3>Tasks</h3>
+                            <select class="compact-input" id="taskFilter">
+                                <option value="all">All</option>
+                                <option value="open">Open</option>
+                                <option value="done">Done</option>
+                            </select>
+                        </div>
+                        <div class="item-list" id="tasksList"></div>
+                    </div>
+                </div>
+            </section>
+
+            <section class="section-panel" id="attendance">
+                <div class="tool-grid two-column">
+                    <form class="panel" id="attendanceForm">
+                        <h3>Attendance Calculator</h3>
+                        <div class="form-row">
+                            <label>
+                                Classes Held
+                                <input type="number" id="classesHeld" min="0" value="0">
+                            </label>
+                            <label>
+                                Classes Attended
+                                <input type="number" id="classesAttended" min="0" value="0">
+                            </label>
+                        </div>
+                        <label>
+                            Required Attendance %
+                            <input type="number" id="requiredAttendance" min="1" max="100" value="75">
+                        </label>
+                        <button type="submit">Calculate</button>
+                    </form>
+
+                    <div class="panel result-panel">
+                        <h3>Attendance Result</h3>
+                        <div class="metric">
+                            <span>Current Attendance</span>
+                            <strong id="attendancePercent">0%</strong>
+                        </div>
+                        <p id="attendanceAdvice">Enter your class details to calculate attendance.</p>
+                    </div>
+                </div>
+            </section>
+
+            <section class="section-panel" id="gpa">
+                <div class="tool-grid academic-layout">
+                    <div class="panel">
+                        <div class="panel-header">
+                            <div>
+                                <h3>GPA, SGPA & CGPA Calculator</h3>
+                                <p>Use one format: grade points and credits for subjects.</p>
+                            </div>
+                            <button class="secondary-btn" id="addCourseBtn" type="button">Add Subject</button>
+                        </div>
+                        <div class="formula-chip">Subject format: Course + Credits + Grade Point</div>
+                        <div class="course-list" id="courseList"></div>
+                    </div>
+
+                    <div class="panel">
+                        <div class="panel-header">
+                            <div>
+                                <h3>Semester Records</h3>
+                                <p>For CGPA, enter each semester SGPA and semester credits.</p>
+                            </div>
+                            <button class="secondary-btn" id="addSemesterBtn" type="button">Add Semester</button>
+                        </div>
+                        <div class="formula-chip">CGPA format: Semester + SGPA + Credits</div>
+                        <div class="semester-list" id="semesterList"></div>
+                    </div>
+                </div>
+
+                <div class="panel academic-summary">
+                    <div class="panel-header">
+                        <div>
+                            <h3>Academic Score Summary</h3>
+                            <p>GPA and SGPA use current subjects. CGPA uses semester records.</p>
+                        </div>
+                        <button id="calculateGpaBtn" type="button">Calculate All</button>
+                    </div>
+                    <div class="academic-results">
+                        <div class="metric">
+                            <span>GPA</span>
+                            <strong id="gpaResult">0.00</strong>
+                        </div>
+                        <div class="metric">
+                            <span>SGPA</span>
+                            <strong id="sgpaResult">0.00</strong>
+                        </div>
+                        <div class="metric">
+                            <span>CGPA</span>
+                            <strong id="cgpaResult">0.00</strong>
+                        </div>
+                    </div>
+                    <p id="gpaAdvice">Add subjects and semesters, then calculate all academic scores in one place.</p>
+                </div>
+            </section>
+        </main>
+    </div>
+
+    <script src="script.js"></script>
+</body>
+</html>
